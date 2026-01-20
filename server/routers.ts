@@ -39,27 +39,12 @@ export const appRouter = router({
         });
 
         // Call LLM to generate recipe
-        const prompt = `You are a professional chef. Based on the following ingredients: ${ingredients.join(", ")}, generate a delicious and creative recipe. 
+        const prompt = `You are a professional chef. Based on the following ingredients: ${ingredients.join(", ")}, generate a delicious and creative recipe.
 
-Return the response as a valid JSON object with this exact structure:
-{
-  "title": "Recipe Name",
-  "description": "Brief description of the dish",
-  "ingredients": [
-    {"name": "ingredient name", "quantity": "1", "unit": "cup"},
-    ...
-  ],
-  "instructions": [
-    "Step 1 description",
-    "Step 2 description",
-    ...
-  ],
-  "prepTime": 15,
-  "cookTime": 30,
-  "servings": 4
-}
+IMPORTANT: Return ONLY valid JSON, nothing else. No markdown, no code blocks, no extra text.
 
-Make sure the JSON is valid and parseable.`;
+JSON structure:
+{"title": "Recipe Name", "description": "Brief description", "ingredients": [{"name": "ingredient", "quantity": "1", "unit": "cup"}], "instructions": ["Step 1", "Step 2"], "prepTime": 15, "cookTime": 30, "servings": 4}`;
 
         const response = await invokeLLM({
           messages: [
@@ -77,9 +62,20 @@ Make sure the JSON is valid and parseable.`;
         let recipeData;
         try {
           const content = (response.choices[0]?.message.content || "") as string;
-          recipeData = JSON.parse(content);
+          console.log("[LLM Response]", content.substring(0, 500));
+          
+          // Try to extract JSON from the response if it contains extra text
+          let jsonStr = content;
+          const jsonMatch = content.match(/\{[\s\S]*\}/);
+          if (jsonMatch) {
+            jsonStr = jsonMatch[0];
+          }
+          
+          recipeData = JSON.parse(jsonStr);
         } catch (error) {
-          throw new Error("Failed to parse recipe from AI response");
+          const errorContent = (response.choices[0]?.message.content || "") as string;
+          console.error("[LLM Parse Error]", error, "Content:", errorContent.substring(0, 200));
+          throw new Error(`Failed to parse recipe from AI response: ${error instanceof Error ? error.message : 'Unknown error'}`);
         }
 
         // Generate image for the recipe

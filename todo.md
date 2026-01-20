@@ -69,3 +69,9 @@
 - Espacements : Généreux et équilibré
 - Ombres : Subtiles et professionnelles
 - Animations : Fluides et non intrusives
+
+
+## Bugs Détectés
+
+- [x] Erreur de parsing JSON de la réponse LLM - la réponse n'est pas du JSON valide
+- [x] Améliorer la gestion des erreurs et ajouter des logs pour déboguer la réponse LLM

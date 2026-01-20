@@ -1,6 +1,6 @@
-import { eq } from "drizzle-orm";
+import { eq, desc } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users } from "../drizzle/schema";
+import { InsertUser, users, recipes, searchHistory, recipeGenerations, Recipe, InsertRecipe, SearchHistory, InsertSearchHistory, RecipeGeneration, InsertRecipeGeneration } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -89,4 +89,53 @@ export async function getUserByOpenId(openId: string) {
   return result.length > 0 ? result[0] : undefined;
 }
 
-// TODO: add feature queries here as your schema grows.
+// Recipe queries
+export async function getUserRecipes(userId: number): Promise<Recipe[]> {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(recipes).where(eq(recipes.userId, userId)).orderBy(desc(recipes.createdAt));
+}
+
+export async function addRecipeToFavorites(recipe: InsertRecipe): Promise<Recipe | null> {
+  const db = await getDb();
+  if (!db) return null;
+  await db.insert(recipes).values(recipe);
+  const result = await db.select().from(recipes).where(eq(recipes.userId, recipe.userId)).orderBy(desc(recipes.createdAt)).limit(1);
+  return result[0] || null;
+}
+
+export async function removeRecipeFromFavorites(recipeId: number): Promise<void> {
+  const db = await getDb();
+  if (!db) return;
+  await db.delete(recipes).where(eq(recipes.id, recipeId));
+}
+
+// Search history queries
+export async function getSearchHistory(userId: number, limit: number = 20): Promise<SearchHistory[]> {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(searchHistory).where(eq(searchHistory.userId, userId)).orderBy(desc(searchHistory.createdAt)).limit(limit);
+}
+
+export async function addSearchHistory(search: InsertSearchHistory): Promise<SearchHistory | null> {
+  const db = await getDb();
+  if (!db) return null;
+  await db.insert(searchHistory).values(search);
+  const result = await db.select().from(searchHistory).where(eq(searchHistory.userId, search.userId)).orderBy(desc(searchHistory.createdAt)).limit(1);
+  return result[0] || null;
+}
+
+// Recipe generation queries
+export async function saveRecipeGeneration(generation: InsertRecipeGeneration): Promise<RecipeGeneration | null> {
+  const db = await getDb();
+  if (!db) return null;
+  await db.insert(recipeGenerations).values(generation);
+  const result = await db.select().from(recipeGenerations).where(eq(recipeGenerations.userId, generation.userId)).orderBy(desc(recipeGenerations.createdAt)).limit(1);
+  return result[0] || null;
+}
+
+export async function getUserRecipeGenerations(userId: number, limit: number = 50): Promise<RecipeGeneration[]> {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(recipeGenerations).where(eq(recipeGenerations.userId, userId)).orderBy(desc(recipeGenerations.createdAt)).limit(limit);
+}

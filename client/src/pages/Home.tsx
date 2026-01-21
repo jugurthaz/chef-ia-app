@@ -10,9 +10,12 @@ import { Streamdown } from "streamdown";
 import { useLocation } from "wouter";
 import { VoiceInput } from "@/components/VoiceInput";
 import { ImageUpload } from "@/components/ImageUpload";
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 export default function Home() {
   const { user, loading, isAuthenticated } = useAuth();
+  const { language, t } = useLanguage();
   const [, navigate] = useLocation();
   const [ingredients, setIngredients] = useState<string[]>([]);
   const [currentIngredient, setCurrentIngredient] = useState("");
@@ -47,7 +50,7 @@ export default function Home() {
   const handleGenerateRecipe = async () => {
     if (ingredients.length === 0) return;
     try {
-      const recipe = await generateRecipeMutation.mutateAsync({ ingredients });
+      const recipe = await generateRecipeMutation.mutateAsync({ ingredients, language });
       setGeneratedRecipe(recipe);
       setIsFavorite(false);
     } catch (error) {
@@ -85,16 +88,19 @@ export default function Home() {
   if (!isAuthenticated) {
     return (
       <div className="min-h-screen gradient-warm flex flex-col items-center justify-center px-4">
+        <div className="absolute top-4 right-4">
+          <LanguageSwitcher />
+        </div>
         <div className="text-center max-w-2xl">
           <h1 className="text-5xl md:text-6xl font-bold text-gray-900 mb-6">
-            ChefIA
+            {t("app.title")}
           </h1>
           <p className="text-xl text-gray-700 mb-8">
-            Découvrez des recettes délicieuses basées sur les ingrédients que vous avez à disposition
+            {t("app.description")}
           </p>
           <a href={getLoginUrl()}>
             <Button className="btn-elegant-primary text-lg">
-              Commencer
+              {t("app.start")}
             </Button>
           </a>
         </div>
@@ -105,13 +111,18 @@ export default function Home() {
   return (
     <div className="min-h-screen bg-gradient-to-b from-orange-50 to-white">
       <div className="container py-8 md:py-12">
+        {/* Language Switcher */}
+        <div className="flex justify-end mb-4">
+          <LanguageSwitcher />
+        </div>
+
         {/* Header */}
         <div className="mb-12 text-center">
           <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-3">
-            Bienvenue, {user?.name}!
+            {t("home.welcome")}, {user?.name}!
           </h1>
           <p className="text-lg text-gray-600">
-            Entrez vos ingrédients et laissez l'IA générer une recette parfaite
+            {t("home.subtitle")}
           </p>
         </div>
 
@@ -126,7 +137,7 @@ export default function Home() {
             <div className="flex gap-2 mb-4">
               <Input
                 type="text"
-                placeholder="Ajouter un ingrédient..."
+                placeholder={t("ingredients.placeholder")}
                 value={currentIngredient}
                 onChange={(e) => setCurrentIngredient(e.target.value)}
                 onKeyPress={(e) => e.key === "Enter" && handleAddIngredient()}
@@ -150,7 +161,7 @@ export default function Home() {
 
             {/* Image Upload for ingredient recognition */}
             <div className="mb-6">
-              <h3 className="text-sm font-semibold text-gray-700 mb-3">Ou prenez une photo</h3>
+              <h3 className="text-sm font-semibold text-gray-700 mb-3">{t("ingredients.or")}</h3>
               <ImageUpload
                 onIngredientsDetected={(detectedIngredients) => {
                   setIngredients([...ingredients, ...detectedIngredients]);
@@ -186,10 +197,10 @@ export default function Home() {
               {generateRecipeMutation.isPending ? (
                 <>
                   <Loader2 className="w-5 h-5 mr-2 animate-spin" />
-                  Génération...
+                  {t("ingredients.generating")}
                 </>
               ) : (
-                "Générer une Recette"
+                t("ingredients.generate")
               )}
             </Button>
           </div>
@@ -224,26 +235,26 @@ export default function Home() {
                   <div className="text-center">
                     <Clock className="w-5 h-5 text-orange-600 mx-auto mb-1" />
                     <p className="text-sm text-gray-600">
-                      {generatedRecipe.prepTime} min
+                      {generatedRecipe.prepTime} {t("recipe.min")}
                     </p>
                   </div>
                   <div className="text-center">
                     <Users className="w-5 h-5 text-orange-600 mx-auto mb-1" />
                     <p className="text-sm text-gray-600">
-                      {generatedRecipe.servings} portions
+                      {generatedRecipe.servings} {t("recipe.servings")}
                     </p>
                   </div>
                   <div className="text-center">
                     <Clock className="w-5 h-5 text-orange-600 mx-auto mb-1" />
                     <p className="text-sm text-gray-600">
-                      {generatedRecipe.cookTime} min
+                      {generatedRecipe.cookTime} {t("recipe.min")}
                     </p>
                   </div>
                 </div>
 
                 {/* Ingredients */}
                 <div className="mb-6">
-                  <h4 className="font-bold text-gray-900 mb-3">Ingrédients</h4>
+                  <h4 className="font-bold text-gray-900 mb-3">{t("recipe.ingredients")}</h4>
                   <ul className="space-y-2">
                     {generatedRecipe.ingredients.map((ing: any, i: number) => (
                       <li key={i} className="text-gray-700 flex items-start">
@@ -258,7 +269,7 @@ export default function Home() {
 
                 {/* Instructions */}
                 <div className="mb-6">
-                  <h4 className="font-bold text-gray-900 mb-3">Préparation</h4>
+                  <h4 className="font-bold text-gray-900 mb-3">{t("recipe.instructions")}</h4>
                   <ol className="space-y-3">
                     {generatedRecipe.instructions.map((instruction: string, i: number) => (
                       <li key={i} className="flex gap-3">
@@ -281,13 +292,13 @@ export default function Home() {
                   <Heart
                     className={`w-5 h-5 mr-2 ${isFavorite ? "fill-current" : ""}`}
                   />
-                  {isFavorite ? "Ajouté aux favoris" : "Ajouter aux favoris"}
+                  {isFavorite ? t("recipe.addedFavorite") : t("recipe.addFavorite")}
                 </Button>
               </div>
             ) : (
               <div className="card-elegant text-center py-12">
                 <p className="text-gray-500 text-lg">
-                  Entrez vos ingrédients et générez une recette
+                  {t("recipe.placeholder")}
                 </p>
               </div>
             )}
@@ -301,14 +312,14 @@ export default function Home() {
             onClick={() => navigate("/favorites")}
             className="px-6 py-3"
           >
-            Mes Favoris
+            {t("nav.favorites")}
           </Button>
           <Button
             variant="outline"
             onClick={() => navigate("/history")}
             className="px-6 py-3"
           >
-            Historique
+            {t("nav.history")}
           </Button>
         </div>
       </div>

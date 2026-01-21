@@ -8,6 +8,7 @@ import { generateImage } from "./_core/imageGeneration";
 import { getUserRecipes, addRecipeToFavorites, removeRecipeFromFavorites, getSearchHistory, addSearchHistory, saveRecipeGeneration, getUserRecipeGenerations } from "./db";
 import { transcribeAudio } from "./_core/voiceTranscription";
 import { imageAnalysisRouter } from "./routers/imageAnalysis";
+import { getRecipePrompt } from "./prompts";
 
 export const appRouter = router({
   system: systemRouter,
@@ -31,9 +32,10 @@ export const appRouter = router({
     generate: protectedProcedure
       .input(z.object({
         ingredients: z.array(z.string()).min(1, "At least one ingredient is required"),
+        language: z.enum(["fr", "ar", "en"]).default("fr"),
       }))
       .mutation(async ({ input, ctx }) => {
-        const { ingredients } = input;
+        const { ingredients, language } = input;
         const userId = ctx.user.id;
 
         // Save to search history
@@ -42,23 +44,18 @@ export const appRouter = router({
           ingredients,
         });
 
-        // Call LLM to generate recipe
-        const prompt = `You are a professional chef. Based on the following ingredients: ${ingredients.join(", ")}, generate a delicious and creative recipe.
-
-IMPORTANT: Return ONLY valid JSON, nothing else. No markdown, no code blocks, no extra text.
-
-JSON structure:
-{"title": "Recipe Name", "description": "Brief description", "ingredients": [{"name": "ingredient", "quantity": "1", "unit": "cup"}], "instructions": ["Step 1", "Step 2"], "prepTime": 15, "cookTime": 30, "servings": 4}`;
+        // Get language-specific prompt
+        const prompt = getRecipePrompt(ingredients, language);
 
         const response = await invokeLLM({
           messages: [
             {
               role: "system",
-              content: "You are a professional chef assistant that generates recipes. Always respond with valid JSON only, no additional text.",
+              content: prompt.system,
             },
             {
               role: "user",
-              content: prompt,
+              content: prompt.user,
             },
           ],
         });

@@ -96,3 +96,15 @@
 - [x] Intégrer le composant ImageUpload dans la page Home
 - [x] Ajouter les indicateurs de chargement et les messages de feedback
 - [ ] Tester la reconnaissance sur différents types de photos
+
+
+## Système de Langue Multilingue
+
+- [x] Créer un contexte React pour gérer la langue globale
+- [x] Ajouter un sélecteur de langue dans l'interface (FR, AR, EN)
+- [x] Persister la langue choisie dans le localStorage
+- [x] Créer des fichiers de traduction pour tous les textes de l'interface
+- [x] Modifier le hook useVoiceRecognition pour utiliser la langue sélectionnée
+- [x] Modifier les prompts LLM pour générer les recettes dans la langue choisie
+- [ ] Modifier l'analyse d'image pour utiliser la langue sélectionnée
+- [ ] Tester toutes les langues sur tous les workflows

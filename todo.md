@@ -75,3 +75,24 @@
 
 - [x] Erreur de parsing JSON de la réponse LLM - la réponse n'est pas du JSON valide
 - [x] Améliorer la gestion des erreurs et ajouter des logs pour déboguer la réponse LLM
+
+
+## Nouvelles Fonctionnalités
+
+- [x] Intégrer l'API Web Speech pour la reconnaissance vocale
+- [x] Créer un composant VoiceInput pour capturer l'audio
+- [x] Ajouter les boutons de contrôle (démarrer/arrêter l'enregistrement)
+- [x] Implémenter la transcription audio en ingrédients
+- [x] Ajouter les indicateurs visuels de l'état d'enregistrement
+- [ ] Tester la reconnaissance vocale sur différents navigateurs
+
+
+## Reconnaissance d'Ingrédients par Photo
+
+- [x] Créer un composant ImageUpload pour capturer/uploader une photo
+- [x] Intégrer la génération d'images pour analyser les ingrédients
+- [x] Créer une procédure tRPC pour analyser une image et extraire les ingrédients
+- [x] Ajouter la logique de reconnaissance d'ingrédients via IA
+- [x] Intégrer le composant ImageUpload dans la page Home
+- [x] Ajouter les indicateurs de chargement et les messages de feedback
+- [ ] Tester la reconnaissance sur différents types de photos

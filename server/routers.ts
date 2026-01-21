@@ -7,6 +7,7 @@ import { invokeLLM } from "./_core/llm";
 import { generateImage } from "./_core/imageGeneration";
 import { getUserRecipes, addRecipeToFavorites, removeRecipeFromFavorites, getSearchHistory, addSearchHistory, saveRecipeGeneration, getUserRecipeGenerations } from "./db";
 import { transcribeAudio } from "./_core/voiceTranscription";
+import { imageAnalysisRouter } from "./routers/imageAnalysis";
 
 export const appRouter = router({
   system: systemRouter,
@@ -20,6 +21,9 @@ export const appRouter = router({
       } as const;
     }),
   }),
+
+  // Image analysis for ingredient recognition
+  images: imageAnalysisRouter,
 
   // Recipe generation and management
   recipes: router({

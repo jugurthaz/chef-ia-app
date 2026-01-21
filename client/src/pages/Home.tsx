@@ -2,19 +2,20 @@ import { useAuth } from "@/_core/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
-import { Loader2, Plus, X, Mic, Heart, Clock, Users } from "lucide-react";
+import { Loader2, Plus, X, Heart, Clock, Users } from "lucide-react";
 import { getLoginUrl } from "@/const";
 import { useState } from "react";
 import { trpc } from "@/lib/trpc";
 import { Streamdown } from "streamdown";
 import { useLocation } from "wouter";
+import { VoiceInput } from "@/components/VoiceInput";
+import { ImageUpload } from "@/components/ImageUpload";
 
 export default function Home() {
   const { user, loading, isAuthenticated } = useAuth();
   const [, navigate] = useLocation();
   const [ingredients, setIngredients] = useState<string[]>([]);
   const [currentIngredient, setCurrentIngredient] = useState("");
-  const [isRecording, setIsRecording] = useState(false);
   const [generatedRecipe, setGeneratedRecipe] = useState<any>(null);
   const [isFavorite, setIsFavorite] = useState(false);
 
@@ -30,6 +31,17 @@ export default function Home() {
 
   const handleRemoveIngredient = (index: number) => {
     setIngredients(ingredients.filter((_, i) => i !== index));
+  };
+
+  const handleVoiceTranscript = (text: string) => {
+    // Parse the transcribed text to extract ingredients
+    const voiceIngredients = text
+      .split(/[,;et]+/i)
+      .map((ing) => ing.trim())
+      .filter((ing) => ing.length > 0);
+
+    // Add voice ingredients to the list
+    setIngredients([...ingredients, ...voiceIngredients]);
   };
 
   const handleGenerateRecipe = async () => {
@@ -60,11 +72,6 @@ export default function Home() {
     } catch (error) {
       console.error("Failed to add to favorites:", error);
     }
-  };
-
-  const handleVoiceInput = () => {
-    setIsRecording(!isRecording);
-    // Voice recording implementation would go here
   };
 
   if (loading) {
@@ -131,13 +138,25 @@ export default function Home() {
               >
                 <Plus className="w-5 h-5" />
               </Button>
-              <Button
-                onClick={handleVoiceInput}
-                variant={isRecording ? "destructive" : "outline"}
-                className="px-4"
-              >
-                <Mic className="w-5 h-5" />
-              </Button>
+            </div>
+
+            {/* Voice Input */}
+            <div className="mb-6">
+              <VoiceInput
+                onTranscript={handleVoiceTranscript}
+                disabled={generateRecipeMutation.isPending}
+              />
+            </div>
+
+            {/* Image Upload for ingredient recognition */}
+            <div className="mb-6">
+              <h3 className="text-sm font-semibold text-gray-700 mb-3">Ou prenez une photo</h3>
+              <ImageUpload
+                onIngredientsDetected={(detectedIngredients) => {
+                  setIngredients([...ingredients, ...detectedIngredients]);
+                }}
+                disabled={generateRecipeMutation.isPending}
+              />
             </div>
 
             {/* Ingredients List */}

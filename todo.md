@@ -135,3 +135,11 @@
 - [x] Ajouter un bouton de connexion dans le mode invité
 - [x] Persister les données temporaires en localStorage pour le mode invité
 - [x] Permettre la conversion du compte invité en compte authentifié
+
+
+## Amélioration du Design de l'Écran de Connexion
+
+- [x] Améliorer le design de l'écran de connexion avec les options de fournisseurs OAuth
+- [x] Ajouter les icônes Google, Apple et Microsoft
+- [x] Intégrer le bouton "Continuer sans identification" parmi les choix
+- [x] Maintenir le design élégant et cohérent avec le reste de l'app

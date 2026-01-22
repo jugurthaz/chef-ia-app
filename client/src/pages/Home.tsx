@@ -13,6 +13,7 @@ import { ImageUpload } from "@/components/ImageUpload";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useGuest } from "@/contexts/GuestContext";
+import { LoginScreen } from "@/components/LoginScreen";
 
 export default function Home() {
   const { user, loading, isAuthenticated } = useAuth();
@@ -99,35 +100,7 @@ export default function Home() {
 
   // Login screen
   if (!isAuthenticated && !isGuest) {
-    return (
-      <div className="min-h-screen gradient-warm flex flex-col items-center justify-center px-4">
-        <div className="absolute top-4 right-4">
-          <LanguageSwitcher />
-        </div>
-        <div className="text-center max-w-2xl">
-          <h1 className="text-5xl md:text-6xl font-bold text-gray-900 mb-6">
-            {t("app.title")}
-          </h1>
-          <p className="text-xl text-gray-700 mb-12">
-            {t("app.description")}
-          </p>
-          <div className="flex flex-col gap-4 sm:flex-row sm:justify-center">
-            <a href={getLoginUrl()}>
-              <Button className="btn-elegant-primary text-lg w-full sm:w-auto px-8 py-6">
-                {t("auth.login")}
-              </Button>
-            </a>
-            <Button
-              onClick={() => setIsGuest(true)}
-              variant="outline"
-              className="text-lg w-full sm:w-auto px-8 py-6"
-            >
-              {t("auth.continueAsGuest")}
-            </Button>
-          </div>
-        </div>
-      </div>
-    );
+    return <LoginScreen onGuestClick={() => setIsGuest(true)} />;
   }
 
   // Main app

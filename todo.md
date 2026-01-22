@@ -108,3 +108,19 @@
 - [x] Modifier les prompts LLM pour générer les recettes dans la langue choisie
 - [ ] Modifier l'analyse d'image pour utiliser la langue sélectionnée
 - [ ] Tester toutes les langues sur tous les workflows
+
+
+## Configuration Capacitor pour Apps Mobiles
+
+- [x] Installer Capacitor et ses dépendances
+- [x] Configurer capacitor.config.ts avec les paramètres de l'app
+- [x] Installer les plugins Capacitor nécessaires (Camera, Filesystem, etc.)
+- [x] Générer le projet Android avec Gradle
+- [x] Générer le projet iOS avec CocoaPods
+- [ ] Créer les icônes et splash screens pour Android et iOS
+- [x] Configurer les permissions (caméra, microphone, stockage)
+- [ ] Tester l'app sur émulateur Android
+- [ ] Tester l'app sur simulateur iOS
+- [x] Préparer les instructions de build pour Google Play Store
+- [x] Préparer les instructions de build pour Apple App Store
+- [x] Créer la documentation de déploiement

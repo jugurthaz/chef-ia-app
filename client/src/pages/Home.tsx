@@ -2,7 +2,7 @@ import { useAuth } from "@/_core/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
-import { Loader2, Plus, X, Heart, Clock, Users } from "lucide-react";
+import { Loader2, Plus, X, Heart, Clock, Users, LogOut } from "lucide-react";
 import { getLoginUrl } from "@/const";
 import { useState } from "react";
 import { trpc } from "@/lib/trpc";
@@ -12,10 +12,12 @@ import { VoiceInput } from "@/components/VoiceInput";
 import { ImageUpload } from "@/components/ImageUpload";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { useGuest } from "@/contexts/GuestContext";
 
 export default function Home() {
   const { user, loading, isAuthenticated } = useAuth();
   const { language, t } = useLanguage();
+  const { isGuest, setIsGuest, guestRecipes, addGuestRecipe } = useGuest();
   const [, navigate] = useLocation();
   const [ingredients, setIngredients] = useState<string[]>([]);
   const [currentIngredient, setCurrentIngredient] = useState("");
@@ -37,13 +39,11 @@ export default function Home() {
   };
 
   const handleVoiceTranscript = (text: string) => {
-    // Parse the transcribed text to extract ingredients
     const voiceIngredients = text
       .split(/[,;et]+/i)
       .map((ing) => ing.trim())
       .filter((ing) => ing.length > 0);
 
-    // Add voice ingredients to the list
     setIngredients([...ingredients, ...voiceIngredients]);
   };
 
@@ -53,6 +53,11 @@ export default function Home() {
       const recipe = await generateRecipeMutation.mutateAsync({ ingredients, language });
       setGeneratedRecipe(recipe);
       setIsFavorite(false);
+      
+      // If guest, save to guest recipes
+      if (isGuest) {
+        addGuestRecipe(recipe);
+      }
     } catch (error) {
       console.error("Failed to generate recipe:", error);
     }
@@ -60,6 +65,13 @@ export default function Home() {
 
   const handleAddToFavorites = async () => {
     if (!generatedRecipe) return;
+    
+    if (isGuest) {
+      // For guests, just mark as favorite locally
+      setIsFavorite(true);
+      return;
+    }
+    
     try {
       await addFavoriteMutation.mutateAsync({
         title: generatedRecipe.title,
@@ -85,7 +97,8 @@ export default function Home() {
     );
   }
 
-  if (!isAuthenticated) {
+  // Login screen
+  if (!isAuthenticated && !isGuest) {
     return (
       <div className="min-h-screen gradient-warm flex flex-col items-center justify-center px-4">
         <div className="absolute top-4 right-4">
@@ -95,31 +108,55 @@ export default function Home() {
           <h1 className="text-5xl md:text-6xl font-bold text-gray-900 mb-6">
             {t("app.title")}
           </h1>
-          <p className="text-xl text-gray-700 mb-8">
+          <p className="text-xl text-gray-700 mb-12">
             {t("app.description")}
           </p>
-          <a href={getLoginUrl()}>
-            <Button className="btn-elegant-primary text-lg">
-              {t("app.start")}
+          <div className="flex flex-col gap-4 sm:flex-row sm:justify-center">
+            <a href={getLoginUrl()}>
+              <Button className="btn-elegant-primary text-lg w-full sm:w-auto px-8 py-6">
+                {t("auth.login")}
+              </Button>
+            </a>
+            <Button
+              onClick={() => setIsGuest(true)}
+              variant="outline"
+              className="text-lg w-full sm:w-auto px-8 py-6"
+            >
+              {t("auth.continueAsGuest")}
             </Button>
-          </a>
+          </div>
         </div>
       </div>
     );
   }
 
+  // Main app
   return (
     <div className="min-h-screen bg-gradient-to-b from-orange-50 to-white">
       <div className="container py-8 md:py-12">
-        {/* Language Switcher */}
-        <div className="flex justify-end mb-4">
+        {/* Header with Language Switcher and Auth */}
+        <div className="flex justify-between items-center mb-4">
           <LanguageSwitcher />
+          <div className="flex gap-2">
+            {isGuest && (
+              <>
+                <span className="text-sm text-gray-600 px-3 py-2 bg-orange-100 rounded-lg">
+                  {t("auth.guestMode")}
+                </span>
+                <a href={getLoginUrl()}>
+                  <Button className="btn-elegant-primary text-sm">
+                    {t("auth.login")}
+                  </Button>
+                </a>
+              </>
+            )}
+          </div>
         </div>
 
         {/* Header */}
         <div className="mb-12 text-center">
           <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-3">
-            {t("home.welcome")}, {user?.name}!
+            {isGuest ? t("home.welcomeGuest") : `${t("home.welcome")}, ${user?.name}!`}
           </h1>
           <p className="text-lg text-gray-600">
             {t("home.subtitle")}
@@ -130,7 +167,7 @@ export default function Home() {
           {/* Left: Ingredient Input */}
           <div className="card-elegant">
             <h2 className="text-2xl font-bold text-gray-900 mb-6">
-              Mes Ingrédients
+              {t("ingredients.title")}
             </h2>
 
             {/* Ingredient Input */}
@@ -307,20 +344,24 @@ export default function Home() {
 
         {/* Navigation Links */}
         <div className="mt-12 flex justify-center gap-4">
-          <Button
-            variant="outline"
-            onClick={() => navigate("/favorites")}
-            className="px-6 py-3"
-          >
-            {t("nav.favorites")}
-          </Button>
-          <Button
-            variant="outline"
-            onClick={() => navigate("/history")}
-            className="px-6 py-3"
-          >
-            {t("nav.history")}
-          </Button>
+          {!isGuest && (
+            <>
+              <Button
+                variant="outline"
+                onClick={() => navigate("/favorites")}
+                className="px-6 py-3"
+              >
+                {t("nav.favorites")}
+              </Button>
+              <Button
+                variant="outline"
+                onClick={() => navigate("/history")}
+                className="px-6 py-3"
+              >
+                {t("nav.history")}
+              </Button>
+            </>
+          )}
         </div>
       </div>
     </div>

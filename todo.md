@@ -124,3 +124,14 @@
 - [x] Préparer les instructions de build pour Google Play Store
 - [x] Préparer les instructions de build pour Apple App Store
 - [x] Créer la documentation de déploiement
+
+
+## Mode Invité (Guest Mode)
+
+- [x] Créer un contexte pour gérer l'état invité/authentifié
+- [x] Ajouter un bouton "Continuer en tant qu'invité" sur la page de connexion
+- [x] Implémenter la logique pour permettre l'accès sans authentification
+- [x] Adapter l'interface pour le mode invité (sans sauvegarde de favoris)
+- [x] Ajouter un bouton de connexion dans le mode invité
+- [x] Persister les données temporaires en localStorage pour le mode invité
+- [x] Permettre la conversion du compte invité en compte authentifié

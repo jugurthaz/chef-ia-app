@@ -143,3 +143,10 @@
 - [x] Ajouter les icônes Google, Apple et Microsoft
 - [x] Intégrer le bouton "Continuer sans identification" parmi les choix
 - [x] Maintenir le design élégant et cohérent avec le reste de l'app
+
+
+## Correction des Traductions
+
+- [x] Ajouter les traductions manquantes pour l'écran de connexion (loginGoogle, loginApple, loginMicrosoft, continueAsGuest, or, privacyNotice)
+- [x] Vérifier que toutes les clés de traduction utilisent les vraies traductions au lieu des clés
+- [x] Tester l'affichage des textes en français, arabe et anglais

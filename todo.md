@@ -157,3 +157,13 @@
 - [x] Corriger la procédure tRPC recipes.generate pour permettre l'accès en mode invité
 - [x] Permettre la génération de recettes sans authentification
 - [x] Tester la génération de recettes en mode invité
+
+
+## Filtres et Précisions de Recettes
+
+- [x] Ajouter des tags/filtres pour les précisions (À la poêle, Faible calories, Repas rapide, etc.)
+- [x] Créer un composant pour afficher les filtres disponibles
+- [x] Intégrer les filtres dans la génération de recettes
+- [ ] Ajouter un bouton "Recette Aléatoire" pour générer sans ingrédients
+- [x] Adapter les prompts LLM pour respecter les filtres sélectionnés
+- [ ] Tester la génération avec différentes combinaisons de filtres

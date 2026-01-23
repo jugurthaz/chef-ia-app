@@ -14,6 +14,7 @@ import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useGuest } from "@/contexts/GuestContext";
 import { LoginScreen } from "@/components/LoginScreen";
+import { FilterTags } from "@/components/FilterTags";
 
 export default function Home() {
   const { user, loading, isAuthenticated } = useAuth();
@@ -24,6 +25,7 @@ export default function Home() {
   const [currentIngredient, setCurrentIngredient] = useState("");
   const [generatedRecipe, setGeneratedRecipe] = useState<any>(null);
   const [isFavorite, setIsFavorite] = useState(false);
+  const [selectedFilters, setSelectedFilters] = useState<string[]>([]);
 
   const generateRecipeMutation = trpc.recipes.generate.useMutation();
   const addFavoriteMutation = trpc.recipes.addFavorite.useMutation();
@@ -51,7 +53,7 @@ export default function Home() {
   const handleGenerateRecipe = async () => {
     if (ingredients.length === 0) return;
     try {
-      const recipe = await generateRecipeMutation.mutateAsync({ ingredients, language });
+      const recipe = await generateRecipeMutation.mutateAsync({ ingredients, language, filters: selectedFilters });
       setGeneratedRecipe(recipe);
       setIsFavorite(false);
       
@@ -177,6 +179,14 @@ export default function Home() {
                   setIngredients([...ingredients, ...detectedIngredients]);
                 }}
                 disabled={generateRecipeMutation.isPending}
+              />
+            </div>
+
+            {/* Filter Tags */}
+            <div className="mb-6">
+              <FilterTags
+                selectedFilters={selectedFilters}
+                onFilterChange={setSelectedFilters}
               />
             </div>
 

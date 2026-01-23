@@ -33,9 +33,10 @@ export const appRouter = router({
       .input(z.object({
         ingredients: z.array(z.string()).min(1, "At least one ingredient is required"),
         language: z.enum(["fr", "ar", "en"]).default("fr"),
+        filters: z.array(z.string()).optional().default([]),
       }))
       .mutation(async ({ input, ctx }) => {
-        const { ingredients, language } = input;
+        const { ingredients, language, filters } = input;
         const userId = ctx.user?.id || null;
 
         // Save to search history (only if authenticated)
@@ -47,7 +48,7 @@ export const appRouter = router({
         }
 
         // Get language-specific prompt
-        const prompt = getRecipePrompt(ingredients, language);
+        const prompt = getRecipePrompt(ingredients, language, filters);
 
         const response = await invokeLLM({
           messages: [

@@ -29,20 +29,22 @@ export const appRouter = router({
   // Recipe generation and management
   recipes: router({
     // Generate a recipe based on ingredients
-    generate: protectedProcedure
+    generate: publicProcedure
       .input(z.object({
         ingredients: z.array(z.string()).min(1, "At least one ingredient is required"),
         language: z.enum(["fr", "ar", "en"]).default("fr"),
       }))
       .mutation(async ({ input, ctx }) => {
         const { ingredients, language } = input;
-        const userId = ctx.user.id;
+        const userId = ctx.user?.id || null;
 
-        // Save to search history
-        await addSearchHistory({
-          userId,
-          ingredients,
-        });
+        // Save to search history (only if authenticated)
+        if (userId) {
+          await addSearchHistory({
+            userId,
+            ingredients,
+          });
+        }
 
         // Get language-specific prompt
         const prompt = getRecipePrompt(ingredients, language);
@@ -91,19 +93,22 @@ export const appRouter = router({
           // Continue without image if generation fails
         }
 
-        // Save recipe generation to database
-        const savedRecipe = await saveRecipeGeneration({
-          userId,
-          title: recipeData.title,
-          description: recipeData.description,
-          ingredients: recipeData.ingredients,
-          instructions: recipeData.instructions,
-          prepTime: recipeData.prepTime,
-          cookTime: recipeData.cookTime,
-          servings: recipeData.servings,
-          imageUrl,
-          inputIngredients: ingredients,
-        });
+        // Save recipe generation to database (only if authenticated)
+        let savedRecipe = null;
+        if (userId) {
+          savedRecipe = await saveRecipeGeneration({
+            userId,
+            title: recipeData.title,
+            description: recipeData.description,
+            ingredients: recipeData.ingredients,
+            instructions: recipeData.instructions,
+            prepTime: recipeData.prepTime,
+            cookTime: recipeData.cookTime,
+            servings: recipeData.servings,
+            imageUrl,
+            inputIngredients: ingredients,
+          });
+        }
 
         return {
           ...recipeData,

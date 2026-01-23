@@ -150,3 +150,10 @@
 - [x] Ajouter les traductions manquantes pour l'écran de connexion (loginGoogle, loginApple, loginMicrosoft, continueAsGuest, or, privacyNotice)
 - [x] Vérifier que toutes les clés de traduction utilisent les vraies traductions au lieu des clés
 - [x] Tester l'affichage des textes en français, arabe et anglais
+
+
+## Bug - Génération de Recettes en Mode Invité
+
+- [x] Corriger la procédure tRPC recipes.generate pour permettre l'accès en mode invité
+- [x] Permettre la génération de recettes sans authentification
+- [x] Tester la génération de recettes en mode invité

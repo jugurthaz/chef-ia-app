@@ -167,3 +167,19 @@
 - [ ] Ajouter un bouton "Recette Aléatoire" pour générer sans ingrédients
 - [x] Adapter les prompts LLM pour respecter les filtres sélectionnés
 - [ ] Tester la génération avec différentes combinaisons de filtres
+
+
+## Suggestions Rapides et Recettes Aléatoires
+
+- [x] Créer un composant QuickSuggestions avec des plats traditionnels par pays
+- [x] Implémenter les suggestions rapides (Couscous, Pasta, Sushi, Tacos, etc.)
+- [x] Intégrer les suggestions dans la page Home
+- [x] Support multilingue pour les suggestions
+
+## Avertissement Halal
+
+- [x] Créer une liste d'ingrédients non-halal (porc, alcool, etc.)
+- [x] Ajouter une procédure pour vérifier si une recette est halal
+- [x] Afficher un avertissement si la recette contient des ingrédients non-halal
+- [x] Intégrer l'avertissement dans l'affichage des recettes
+- [x] Tester l'avertissement halal avec différentes recettes
